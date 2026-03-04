@@ -1,0 +1,168 @@
+/* Simplified Midnight Mist Theme - Focus on Background */
+
+/* Make everything transparent by default to show gradient */
+.theme-midnight-mist * {
+  background-color: transparent !important;
+}
+
+/* Then selectively add backgrounds back for components that need them */
+/* Sidebar needs background */
+.theme-midnight-mist [data-sidebar="sidebar"] {
+  background: var(--sidebar) !important;
+  border: var(--sidebar-border) !important;
+}
+
+.theme-midnight-mist [data-sidebar="sidebar-inset"] {
+  background: var(--sidebar) !important;
+  border: var(--sidebar-border) !important;
+}
+
+/* Cards need semi-transparent backgrounds */
+.theme-midnight-mist .bg-card {
+  background: var(--card) !important;
+}
+
+/* Popovers and dialogs need backgrounds */
+.theme-midnight-mist [role="dialog"],
+.theme-midnight-mist [role="alertdialog"],
+.theme-midnight-mist .bg-popover {
+  background: var(--popover) !important;
+}
+
+/* Buttons and interactive elements */
+.theme-midnight-mist button:not(.ghost):not(.link) {
+  background: var(--card) !important;
+}
+
+/* Input fields */
+.theme-midnight-mist input,
+.theme-midnight-mist textarea,
+.theme-midnight-mist select {
+  background: var(--input) !important;
+}
+
+/* Dark mode gradient - applying directly to body */
+.theme-midnight-mist body,
+html.theme-midnight-mist body,
+html.theme-midnight-mist.dark body,
+.theme-midnight-mist.dark body {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(70, 85, 110, 0.5) 0%, transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.4) 0%, transparent 70%),
+    radial-gradient(circle at 50% 100%, rgba(181, 184, 208, 0.3) 0%, transparent 80%),
+    #000000 !important;
+  background-attachment: fixed !important;
+  min-height: 100vh !important;
+}
+
+/* Even more specific selector */
+html.theme-midnight-mist body,
+html.theme-midnight-mist.dark body {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(70, 85, 110, 0.5) 0%, transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.4) 0%, transparent 70%),
+    radial-gradient(circle at 50% 100%, rgba(181, 184, 208, 0.3) 0%, transparent 80%),
+    #000000 !important;
+  background-attachment: fixed !important;
+  min-height: 100vh !important;
+}
+
+/* Minimal required CSS variables */
+.theme-midnight-mist {
+  /* Core colors */
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(20.8% 0.042 265.755);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(20.8% 0.042 265.755);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(67.3% 0.182 276.935);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: rgb(181, 184, 208);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: rgb(88, 90, 214);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(67.3% 0.182 276.935);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.21 0.006 285.885);
+  --sidebar-ring: oklch(61.815% 0.15705 276.688);
+
+  /* Required for Tailwind/shadcn compatibility */
+  --radius: 0.5rem;
+}
+
+.theme-midnight-mist.dark {
+  /* Core colors */
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(20.8% 0.042 265.755);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(20.8% 0.042 265.755);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(67.3% 0.182 276.935);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: rgb(181, 184, 208);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: rgb(88, 90, 214);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(67.3% 0.182 276.935);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.21 0.006 285.885);
+  --sidebar-ring: oklch(61.815% 0.15705 276.688);
+
+  /* Required for Tailwind/shadcn compatibility */
+  --radius: 0.5rem;
+}
+
+/* Map to Tailwind expected variables */
+.theme-midnight-mist {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

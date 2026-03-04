@@ -1,0 +1,22 @@
+/* @/app/styles/layout/header.css */
+@import "tailwindcss" reference;
+
+/* Header Styles */
+
+/* Page Header */
+.page-header {
+  @apply text-3xl font-bold;
+}
+
+.page-subtitle {
+  color: var(--muted-foreground);
+  @apply mt-1 ml-11;
+}
+
+.page-header-icon {
+  @apply h-8 w-8;
+}
+
+.page-header-actions {
+  @apply flex items-center gap-2;
+}

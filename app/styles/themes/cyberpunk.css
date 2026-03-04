@@ -1,0 +1,290 @@
+/* @/app/styles/themes/cyberpunk.css */
+
+.theme-cyberpunk {
+  /* Light mode semantic variables (Cyberpunk "day" mode - still dark but lighter) */
+  --background: oklch(0.9473 0.1952 106.77);
+  --foreground: oklch(0.95 0.05 200);
+  --card: oklch(0.18 0.015 240);
+  --card-foreground: oklch(0.95 0.05 200);
+  --popover: oklch(0.18 0.015 240);
+  --popover-foreground: oklch(0.95 0.05 200);
+  --primary: oklch(0.7393 0.1185 207.64);
+  --primary-foreground: oklch(0.1 0.01 240);
+  --secondary: oklch(0.25 0.08 280);
+  --secondary-foreground: oklch(0.9 0.1 320);
+  --muted: oklch(0.2 0.02 240);
+  --muted-foreground: oklch(0.65 0.08 200);
+  --accent: oklch(0.75 0.28 320);
+  --accent-foreground: oklch(0.1 0.01 240);
+  --destructive: oklch(0.5389 0.2177 28.46);
+  --destructive-foreground: oklch(0.1 0.01 240);
+  --success: oklch(0.75 0.25 140);
+  --success-foreground: oklch(0.1 0.01 240);
+  --warning: oklch(0.8 0.25 60);
+  --warning-foreground: oklch(0.1 0.01 240);
+  --border: oklch(0.3 0.05 200);
+  --input: oklch(0.22 0.03 240);
+  --ring: oklch(0.7 0.25 200);
+
+  /* Chart colors - Cyberpunk neon palette */
+  --chart-1: oklch(0.7 0.25 200);   /* Electric cyan */
+  --chart-2: oklch(0.75 0.28 320);  /* Hot pink */
+  --chart-3: oklch(0.75 0.25 140);  /* Neon green */
+  --chart-4: oklch(0.8 0.25 60);    /* Electric orange */
+  --chart-5: oklch(0.7 0.22 280);   /* Purple */
+
+  /* Sidebar colors */
+  --sidebar: oklch(0.9243 0.1949 104.23);
+  --sidebar-foreground: oklch(0.9 0.08 200);
+  --sidebar-primary: oklch(0.7393 0.1185 207.64);
+  --sidebar-primary-foreground: oklch(0.1 0.01 240);
+  --sidebar-accent: oklch(0.2 0.03 240);
+  --sidebar-accent-foreground: oklch(0.8 0.1 320);
+  --sidebar-border: oklch(0.25 0.05 200);
+  --sidebar-ring: oklch(63.726% 0.10172 208.662);
+
+  /* Typography */
+  --font-sans: "Orbitron", "Exo 2", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Orbitron", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: "Fira Code", "Source Code Pro", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Border radius - More angular for cyberpunk */
+  --radius: 0.25rem;
+
+  /* Shadows with neon glow effects */
+  --shadow-2xs: 0 1px 2px 0 rgb(0 255 255 / 0.1);
+  --shadow-xs: 0 1px 2px 0 rgb(0 255 255 / 0.15);
+  --shadow-sm: 0 1px 2px 0 rgb(0 255 255 / 0.15), 0 1px 3px 1px rgb(0 255 255 / 0.1);
+  --shadow: 0 1px 3px 0 rgb(0 255 255 / 0.2), 0 1px 2px -1px rgb(0 255 255 / 0.15);
+  --shadow-md: 0 4px 6px -1px rgb(0 255 255 / 0.2), 0 2px 4px -2px rgb(0 255 255 / 0.15);
+  --shadow-lg: 0 10px 15px -3px rgb(0 255 255 / 0.25), 0 4px 6px -4px rgb(0 255 255 / 0.2);
+  --shadow-xl: 0 20px 25px -5px rgb(0 255 255 / 0.3), 0 8px 10px -6px rgb(0 255 255 / 0.25);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 255 255 / 0.4);
+
+  /* Cyberpunk-specific glow effects */
+  --glow-primary: 0 0 20px oklch(0.7 0.25 200 / 0.5);
+  --glow-accent: 0 0 20px oklch(0.75 0.28 320 / 0.5);
+  --glow-success: 0 0 20px oklch(0.75 0.25 140 / 0.5);
+  --glow-warning: 0 0 20px oklch(0.8 0.25 60 / 0.5);
+  --glow-destructive: 0 0 20px oklch(0.7 0.25 10 / 0.5);
+}
+
+/* Dark mode overrides for cyberpunk theme (true cyberpunk darkness) */
+.theme-cyberpunk.dark {
+  --background: oklch(0.9473 0.1952 106.77);
+  --foreground: oklch(0.98 0.03 200);
+  --card: oklch(0.12 0.015 240);
+  --card-foreground: oklch(0.95 0.05 200);
+  --popover: oklch(0.12 0.015 240);
+  --popover-foreground: oklch(0.95 0.05 200);
+  --primary: oklch(0.7393 0.1185 207.64);
+  --primary-foreground: oklch(0.05 0.01 240);
+  --secondary: oklch(0.2 0.08 280);
+  --secondary-foreground: oklch(0.9 0.12 320);
+  --muted: oklch(0.15 0.02 240);
+  --muted-foreground: oklch(0.6 0.08 200);
+  --accent: oklch(0.8 0.32 320);
+  --accent-foreground: oklch(0.95 0.05 200);
+  --destructive: oklch(0.5389 0.2177 28.46);
+  --destructive-foreground: oklch(0.05 0.01 240);
+  --success: oklch(0.8 0.28 140);
+  --success-foreground: oklch(0.05 0.01 240);
+  --warning: oklch(0.85 0.28 60);
+  --warning-foreground: oklch(0.05 0.01 240);
+  --border: oklch(0.25 0.08 200);
+  --input: oklch(0.15 0.03 240);
+  --ring: oklch(0.75 0.28 200);
+
+  /* Chart colors for dark mode - more intense neon */
+  --chart-1: oklch(0.75 0.28 200);  /* Brighter electric cyan */
+  --chart-2: oklch(0.8 0.32 320);   /* Hotter pink */
+  --chart-3: oklch(0.8 0.28 140);   /* Brighter neon green */
+  --chart-4: oklch(0.85 0.28 60);   /* Brighter electric orange */
+  --chart-5: oklch(0.75 0.25 280);  /* Brighter purple */
+
+  /* Sidebar colors for dark mode */
+  --sidebar: oklch(0.9243 0.1949 104.23);
+  --sidebar-foreground: oklch(0.9 0.1 200);
+  --sidebar-primary: oklch(0.7393 0.1185 207.64);
+  --sidebar-primary-foreground: oklch(0.05 0.01 240);
+  --sidebar-accent: oklch(0.15 0.03 240);
+  --sidebar-accent-foreground: oklch(0.9 0.08 200);
+  --sidebar-border: oklch(0.2 0.08 200);
+  --sidebar-ring: oklch(0.75 0.28 200);
+
+  /* Enhanced shadows with stronger neon glow for dark mode */
+  --shadow-2xs: 0 1px 2px 0 rgb(0 255 255 / 0.2);
+  --shadow-xs: 0 1px 2px 0 rgb(0 255 255 / 0.25);
+  --shadow-sm: 0 1px 2px 0 rgb(0 255 255 / 0.25), 0 1px 3px 1px rgb(0 255 255 / 0.2);
+  --shadow: 0 1px 3px 0 rgb(0 255 255 / 0.3), 0 1px 2px -1px rgb(0 255 255 / 0.25);
+  --shadow-md: 0 4px 6px -1px rgb(0 255 255 / 0.3), 0 2px 4px -2px rgb(0 255 255 / 0.25);
+  --shadow-lg: 0 10px 15px -3px rgb(0 255 255 / 0.4), 0 4px 6px -4px rgb(0 255 255 / 0.3);
+  --shadow-xl: 0 20px 25px -5px rgb(0 255 255 / 0.5), 0 8px 10px -6px rgb(0 255 255 / 0.4);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 255 255 / 0.6);
+
+  /* Enhanced glow effects for dark mode */
+  --glow-primary: 0 0 30px oklch(0.75 0.28 200 / 0.7);
+  --glow-accent: 0 0 30px oklch(0.8 0.32 320 / 0.7);
+  --glow-success: 0 0 30px oklch(0.8 0.28 140 / 0.7);
+  --glow-warning: 0 0 30px oklch(0.85 0.28 60 / 0.7);
+  --glow-destructive: 0 0 30px oklch(0.75 0.28 10 / 0.7);
+}
+
+/* Media query fallback for system preference */
+@media (prefers-color-scheme: dark) {
+  .theme-cyberpunk:not(.light) {
+    --background: oklch(0.9473 0.1952 106.77);
+    --foreground: oklch(0.0825 0.0518 275.06);
+    --card: oklch(0.75 0.28 200);
+    --card-foreground: oklch(0.1185 0.047 265.08);
+    --popover: oklch(0.12 0.015 240);
+    --popover-foreground: oklch(0.0825 0.0518 275.06);
+    --primary: oklch(0.75 0.28 200);
+    --primary-foreground: oklch(0.0825 0.0518 275.06);
+    --secondary: oklch(0.2 0.08 280);
+    --secondary-foreground: oklch(0.9 0.12 320);
+    --muted: oklch(0.15 0.02 240);
+    --muted-foreground: oklch(0.6 0.08 200);
+    --accent: oklch(0.8 0.32 320);
+    --accent-foreground: oklch(0.0825 0.0518 275.06);
+    --destructive: oklch(0.5389 0.2177 28.46);
+    --destructive-foreground: oklch(0.0825 0.0518 275.06);
+    --success: oklch(0.8 0.28 140);
+    --success-foreground: oklch(0.0825 0.0518 275.06);
+    --warning: oklch(0.85 0.28 60);
+    --warning-foreground: oklch(0.0825 0.0518 275.06);
+    --border: oklch(0.25 0.08 200);
+    --input: oklch(0.15 0.03 240);
+    --ring: oklch(0.75 0.28 200);
+    --chart-1: oklch(0.75 0.28 200);
+    --chart-2: oklch(0.8 0.32 320);
+    --chart-3: oklch(0.8 0.28 140);
+    --chart-4: oklch(0.85 0.28 60);
+    --chart-5: oklch(0.75 0.25 280);
+    --sidebar: oklch(0.9243 0.1949 104.23);
+    --sidebar-foreground: oklch(0.0825 0.0518 275.06);
+    --sidebar-primary: oklch(0.75 0.28 200);
+    --sidebar-primary-foreground: oklch(0.0825 0.0518 275.06);
+    --sidebar-accent: oklch(0.15 0.03 240);
+    --sidebar-accent-foreground: oklch(0.0825 0.0518 275.06);
+    --sidebar-border: oklch(0.2 0.08 200);
+    --sidebar-ring: oklch(0.75 0.28 200);
+  }
+}
+
+/* Map semantic variables to Tailwind's expected color variables */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Chart colors */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar colors */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Typography */
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+
+  /* Border radius variations - more angular */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Shadows */
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  /* Cyberpunk glow utilities */
+  --glow-primary: var(--glow-primary);
+  --glow-accent: var(--glow-accent);
+  --glow-success: var(--glow-success);
+  --glow-warning: var(--glow-warning);
+  --glow-destructive: var(--glow-destructive);
+}
+
+/* Cyberpunk-specific utility classes */
+.glow-primary {
+  box-shadow: var(--glow-primary);
+}
+
+.glow-accent {
+  box-shadow: var(--glow-accent);
+}
+
+.glow-success {
+  box-shadow: var(--glow-success);
+}
+
+.glow-warning {
+  box-shadow: var(--glow-warning);
+}
+
+.glow-destructive {
+  box-shadow: var(--glow-destructive);
+}
+
+/* Cyberpunk text glow effects */
+.text-glow-primary {
+  text-shadow: 0 0 10px oklch(0.75 0.28 200 / 0.8);
+}
+
+.text-glow-accent {
+  text-shadow: 0 0 10px oklch(0.8 0.32 320 / 0.8);
+}
+
+.text-glow-success {
+  text-shadow: 0 0 10px oklch(0.8 0.28 140 / 0.8);
+}
+
+/* Cyberpunk border glow */
+.border-glow-primary {
+  border: 1px solid var(--primary);
+  box-shadow: inset 0 0 10px oklch(0.75 0.28 200 / 0.3), 0 0 10px oklch(0.75 0.28 200 / 0.5);
+}
+
+.border-glow-accent {
+  border: 1px solid var(--accent);
+  box-shadow: inset 0 0 10px oklch(0.8 0.32 320 / 0.3), 0 0 10px oklch(0.8 0.32 320 / 0.5);
+}

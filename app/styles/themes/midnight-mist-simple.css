@@ -1,0 +1,33 @@
+/* Simplified Midnight Mist Theme - Focus on Background */
+
+/* Dark mode (default) */
+.theme-midnight-mist body,
+html.theme-midnight-mist body {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(70, 85, 110, 0.5) 0%, transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.4) 0%, transparent 70%),
+    radial-gradient(circle at 50% 100%, rgba(181, 184, 208, 0.3) 0%, transparent 80%),
+    #000000;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Add !important to override any other styles */
+html.theme-midnight-mist body {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(70, 85, 110, 0.5) 0%, transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.4) 0%, transparent 70%),
+    radial-gradient(circle at 50% 100%, rgba(181, 184, 208, 0.3) 0%, transparent 80%),
+    #000000 !important;
+  background-attachment: fixed !important;
+  min-height: 100vh !important;
+}
+
+/* Basic color variables - minimal set */
+.theme-midnight-mist {
+  --background: #000000;
+  --foreground: #f0f0f0;
+  --primary: rgb(99, 102, 241);
+  --card: rgba(20, 20, 30, 0.8);
+  --border: rgba(255, 255, 255, 0.1);
+}
