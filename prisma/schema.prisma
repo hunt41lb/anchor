@@ -1,0 +1,508 @@
+// @/prisma/schema.prisma
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================
+// Auth Models
+// =====================================
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+
+  // Performance indexes
+  @@index([userId])
+}
+
+// =====================================
+// Core Models
+// =====================================
+model User {
+  id            String    @id @default(cuid())
+  username      String?   @unique @db.VarChar(50)
+  name          String?   @db.VarChar(100)
+  email         String    @unique @db.VarChar(255)
+  emailVerified DateTime?
+  image         String?
+  password      String?   @db.VarChar(255)
+  role          UserRole  @default(USER)
+  lastLogin     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Auth Relationships
+  accounts      Account[]
+  preferences   UserPreferences?
+
+  // Workspace Relationships
+  createdWorkspaces   Workspace[]       @relation("WorkspaceCreator")
+  workspaceMemberships WorkspaceMember[] @relation("WorkspaceMemberships")
+  sentInvites         WorkspaceMember[] @relation("WorkspaceInviter")
+  workspaceInvites    WorkspaceInvite[] @relation("WorkspaceInvites")
+  bookmarksCreated    Bookmark[]
+  autoTagRules        AutoTagRule[]
+  
+  // Dashboard Collections
+  dashboardCollections DashboardTagCollection[]
+
+  // Performance indexes
+  @@index([email])
+  @@index([emailVerified])
+  @@index([username])
+  @@index([role])
+  @@index([lastLogin])
+}
+
+model UserPreferences {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  mode              String   @default("system")
+  theme             String   @default("default")
+  defaultPage       String   @default("dashboard")
+  sidebarCollapsed  Boolean  @default(false)
+  quickAccessOrder  Json?    // Array of bookmark IDs in user's preferred order
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Performance indexes
+  @@index([userId])
+  @@index([updatedAt])
+  @@index([userId, updatedAt])
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  slug        String   @unique @db.VarChar(100)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  icon        String?  @db.VarChar(50)
+  visibility  WorkspaceVisibility @default(PRIVATE)
+  createdBy   String
+  creator     User     @relation("WorkspaceCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  archivedAt  DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  members         WorkspaceMember[]
+  invites         WorkspaceInvite[]
+  tags            Tag[]
+  bookmarks       Bookmark[]
+  autoTagSettings AutoTagSettings?
+  autoTagRules    AutoTagRule[]
+  dashboardCollectionTags DashboardCollectionTag[]
+
+  // Performance indexes
+  @@index([slug])
+  @@index([createdBy])
+  @@index([visibility])
+  @@index([archivedAt])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@index([visibility, archivedAt]) // For public workspace discovery
+  @@index([createdBy, archivedAt]) // For creator workspace lookups
+  @@index([archivedAt, updatedAt]) // For active workspace ordering
+  @@index([updatedAt]) // For ordering (if not already covered)
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(READ)
+  joinedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  invitedBy   String?
+
+  // Relationships
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation("WorkspaceMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  inviter     User?     @relation("WorkspaceInviter", fields: [invitedBy], references: [id], onDelete: SetNull)
+
+  // Constraints
+  @@unique([workspaceId, userId])
+
+  // Performance indexes
+  @@index([workspaceId])
+  @@index([userId])
+  @@index([role])
+  @@index([joinedAt])
+  @@index([userId, workspaceId, role]) // For user workspace membership lookups
+}
+
+model WorkspaceInvite {
+  id          String        @id @default(cuid())
+  workspaceId String
+  email       String        @db.VarChar(255)
+  role        WorkspaceRole @default(READ)
+  invitedBy   String
+  acceptedAt  DateTime?
+  expiresAt   DateTime      // Invites expire after X days
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter     User      @relation("WorkspaceInvites", fields: [invitedBy], references: [id], onDelete: Cascade)
+
+  // Constraints
+  @@unique([workspaceId, email]) // One pending invite per email per workspace
+
+  // Performance indexes
+  @@index([email])
+  @@index([workspaceId])
+  @@index([invitedBy])
+  @@index([expiresAt])
+  @@index([acceptedAt])
+}
+
+model Tag {
+  id            String   @id @default(cuid())
+  slug          String   @db.VarChar(100) // URL-friendly, unique per workspace
+  name          String   @db.VarChar(100)
+  color         String   @db.VarChar(7) // Hex color (#FF5733)
+  position      Int      @default(0)      // Manual ordering, default alphabetical
+  depth         Int      @default(0)      // Track hierarchy depth (0, 1, 2 for 3 levels)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  isDefault     Boolean  @default(false)
+  isAutoCreated Boolean  @default(false)
+  autoTagCount  Int      @default(0)
+
+  // Relationships
+  workspaceId   String
+  // Legacy single parent - kept for backward compatibility during migration
+  parentId      String?  // Will be deprecated after migration to TagRelationship
+
+  // Relations
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // Legacy relations - kept for backward compatibility
+  parent        Tag?      @relation("TagHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children      Tag[]     @relation("TagHierarchy")
+
+  // New many-to-many relations
+  parentRelations TagRelationship[] @relation("ChildTags")  // This tag as a child
+  childRelations  TagRelationship[] @relation("ParentTags") // This tag as a parent
+
+  tagUsages     TagUsage[]
+  bookmarkTags  BookmarkTag[]
+  autoTagRulesPrimary AutoTagRule[] @relation("RulePrimaryTag")
+  autoTagRulesAdditional AutoTagRuleTag[]
+  dashboardCollectionTags DashboardCollectionTag[]
+
+  // Constraints & Indexes
+  @@unique([workspaceId, slug])
+  @@index([workspaceId])
+  @@index([workspaceId, parentId])
+  @@index([workspaceId, parentId, position])
+  @@index([workspaceId, depth])    // For depth-limited queries
+  @@index([parentId])
+  @@index([createdAt])
+  @@index([workspaceId, isAutoCreated, autoTagCount])
+}
+
+model TagRelationship {
+  id        String   @id @default(cuid())
+  parentId  String
+  childId   String
+  createdAt DateTime @default(now())
+
+  // Relations
+  parent    Tag      @relation("ParentTags", fields: [parentId], references: [id], onDelete: Cascade)
+  child     Tag      @relation("ChildTags", fields: [childId], references: [id], onDelete: Cascade)
+
+  // Constraints & Indexes
+  @@unique([parentId, childId])
+  @@index([parentId])
+  @@index([childId])
+}
+
+model TagUsage {
+  id         String @id @default(cuid())
+  tagId      String
+  entityType String @db.VarChar(50) // 'bookmark', 'document', etc.
+  entityId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  // Constraints & Indexes
+  @@unique([tagId, entityType, entityId])
+  @@index([tagId])
+  @@index([entityType, entityId]) // Find all tags for an entity
+  @@index([entityType])           // Analytics by type
+  @@index([createdAt])            // Usage over time
+}
+
+model Bookmark {
+  id                String   @id @default(cuid())
+  url               String   @db.VarChar(2048)
+  title             String   @db.VarChar(500)
+  description       String?  @db.Text
+
+  // Domain information
+  domain            String   @db.VarChar(255)  // e.g., "apple.com"
+  subdomain         String?  @db.VarChar(255)  // e.g., "support" from "support.apple.com"
+  fullDomain        String   @db.VarChar(255)  // e.g., "support.apple.com" for exact matching
+
+  // Icon/Favicon fields
+  favicon           String?  @db.VarChar(500)
+  customIcon        String?  @db.VarChar(500)
+  customFaviconUrl  String?  @db.VarChar(500)
+  isCustomIcon      Boolean  @default(false)
+
+  // Auto-tagging fields
+  hasAutoTags       Boolean  @default(false)  // Has auto-generated tags
+  skipAutoTagging   Boolean  @default(false)  // User opted out during creation
+  autoTagCount      Int      @default(0)      // Number of auto-tags applied
+  lastAutoTaggedAt  DateTime?                 // When tags were auto-applied
+
+  // Metadata and configuration
+  metadata          Json     @default("{}")
+  isLocal           Boolean  @default(false)
+  ipAddress         String?  @db.VarChar(45)
+  privateUrl        String?  @db.VarChar(2048)
+  publicUrl         String?  @db.VarChar(2048)
+  reachable         Boolean?
+  isQuickAccess     Boolean  @default(false)  // For dashboard quick access section
+
+  // Relations
+  workspaceId       String
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdById       String
+  createdBy         User @relation(fields: [createdById], references: [id])
+  tags              BookmarkTag[]
+
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  archivedAt        DateTime?
+
+  // Indexes for performance
+  @@index([workspaceId])
+  @@index([domain])                     // Quick lookup by domain
+  @@index([subdomain])                  // Quick lookup by subdomain
+  @@index([workspaceId, domain])        // Find all bookmarks for a domain in a workspace
+  @@index([domain, subdomain])          // For auto-tagging rules
+  @@index([createdById])
+  @@index([createdAt])
+  @@index([archivedAt])
+  @@index([workspaceId, hasAutoTags, autoTagCount])
+  @@index([fullDomain, workspaceId])
+  @@index([workspaceId, isQuickAccess]) // Quick access bookmarks per workspace
+}
+
+model BookmarkTag {
+  bookmarkId String
+  tagId      String
+  createdAt  DateTime @default(now())
+
+  // Relations
+  bookmark   Bookmark @relation(fields: [bookmarkId], references: [id], onDelete: Cascade)
+  tag        Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  // Composite primary key
+  @@id([bookmarkId, tagId])
+
+  // Indexes for performance
+  @@index([tagId])           // Find all bookmarks with a specific tag
+  @@index([bookmarkId])      // Find all tags for a specific bookmark
+  @@index([createdAt])       // For sorting by when tag was applied
+}
+
+model AutoTagSettings {
+  id                      String   @id @default(cuid())
+  workspaceId             String   @unique
+
+  // Core settings
+  enabled                 Boolean  @default(true)
+  autoCreateDomainTags    Boolean  @default(true)
+  autoCreateSubdomainTags Boolean  @default(true)
+
+  // Hierarchy settings
+  enableAutoHierarchy     Boolean  @default(true)   // Domainâ†’Subdomain hierarchy
+  enableCrossTagHierarchy Boolean  @default(true)  // Cross-domain subdomain groups
+
+  // Ignored patterns
+  ignoredDomains          String[] @default(["localhost", "127.0.0.1", "0.0.0.0"])
+  ignoredSubdomains       String[] @default(["www", "www2", "www3", "cdn", "static", "assets", "img", "images", "cache", "media", "content", "ssl", "secure"])
+
+  workspace               Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([workspaceId])
+}
+
+model AutoTagRule {
+  id               String      @id @default(cuid())
+  workspaceId      String
+  name             String      @db.VarChar(100)
+  description      String?     @db.VarChar(500)
+
+  // Matching criteria
+  type             AutoTagRuleType  // DOMAIN, SUBDOMAIN, URL_PATTERN, etc.
+  pattern          String      @db.VarChar(255)  // The domain/subdomain/pattern to match
+  matchType        MatchType   @default(EXACT)   // EXACT, CONTAINS, STARTS_WITH, REGEX
+
+  // The primary tag that gets created/applied (the domain/subdomain tag)
+  primaryTagId     String?     // Optional: specific tag to apply, or auto-create based on pattern
+
+  // Configuration
+  isActive         Boolean     @default(true)
+  priority         Int         @default(0)  // For rule ordering when multiple match
+  autoCreateTag    Boolean     @default(true)  // Whether to create the tag if it doesn't exist
+
+  // Metadata
+  createdById      String
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  appliedCount     Int         @default(0)  // Track how many times this rule has been applied
+  lastAppliedAt    DateTime?
+
+  // Relations
+  workspace        Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy        User        @relation(fields: [createdById], references: [id])
+  primaryTag       Tag?        @relation("RulePrimaryTag", fields: [primaryTagId], references: [id], onDelete: SetNull)
+  additionalTags   AutoTagRuleTag[]  // Many-to-many for additional tags
+
+  // Constraints & Indexes
+  @@unique([workspaceId, pattern, type])  // Prevent duplicate rules
+  @@index([workspaceId, isActive])
+  @@index([type, pattern])
+  @@index([priority])
+  @@index([createdById])
+}
+
+// Junction table for additional tags to apply with the rule
+model AutoTagRuleTag {
+  id           String      @id @default(cuid())
+  ruleId       String
+  tagId        String
+  position     Int         @default(0)  // Order of tag application
+
+  rule         AutoTagRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  tag          Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, tagId])
+  @@index([ruleId])
+  @@index([tagId])
+}
+
+// =====================================
+// Dashboard Collections
+// =====================================
+model DashboardTagCollection {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String   @db.VarChar(100)
+  color       String?  @db.VarChar(7)     // Hex color (e.g., #FF5733)
+  icon        String?  @db.VarChar(50)    // Icon identifier
+  position    Int      @default(0)        // Display order on dashboard
+  isDefault   Boolean  @default(false)    // For system collections like "Recently Added"
+  isVisible   Boolean  @default(true)     // Allow hiding without deleting
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags        DashboardCollectionTag[]
+  
+  // Constraints & Indexes
+  @@unique([userId, name])  // Name should be unique per user instead of slug
+  @@index([userId])
+  @@index([userId, position])
+  @@index([userId, isVisible])
+}
+
+model DashboardCollectionTag {
+  id           String   @id @default(cuid())
+  collectionId String
+  tagId        String
+  workspaceId  String   // Store workspace for cross-workspace support
+  position     Int      @default(0)  // Order within collection
+  
+  createdAt    DateTime @default(now())
+  
+  // Relations
+  collection   DashboardTagCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  tag          Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  
+  // Constraints & Indexes
+  @@unique([collectionId, tagId])
+  @@index([collectionId])
+  @@index([tagId])
+  @@index([workspaceId])
+  @@index([collectionId, position])
+}
+
+// =====================================
+// Enums
+// =====================================
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum WorkspaceRole {
+  READ   // View workspace and contents
+  WRITE  // READ + add/delete contents
+  ADMIN  // WRITE + manage workspace settings + delete workspace
+}
+
+enum WorkspaceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum AutoTagRuleType {
+  DOMAIN        // Match by domain (e.g., "github.com")
+  SUBDOMAIN     // Match by subdomain (e.g., "docs" in "docs.github.com")
+  FULL_DOMAIN   // Match exact full domain (e.g., "docs.github.com")
+  URL_PATTERN   // Match URL patterns (e.g., "/blog/*")
+  KEYWORD       // Match keywords in title/description
+}
+
+enum MatchType {
+  EXACT         // Exact match
+  CONTAINS      // Contains the pattern
+  STARTS_WITH   // Starts with the pattern
+  ENDS_WITH     // Ends with the pattern
+  REGEX         // Regular expression pattern
+}
